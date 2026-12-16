@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: krisp-grok-voice-agent
+    runtime: python
+    autoDeployTrigger: "off"
+    plan: free # use "starter" for an always-on server
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: KRISP_API_KEY
+        sync: false
+      - key: XAI_API_KEY
+        sync: false
+      - key: XAI_AGENT_ID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: DASHBOARD_PASSWORD
+        sync: false
