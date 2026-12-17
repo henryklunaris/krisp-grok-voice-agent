@@ -409,7 +409,8 @@ def http(connection, request):
     if path == "/health":
         return reply(200, "OK", b"ok")
     if path == "/voice":
-        if not PUBLIC_URL.startswith("https://") or request.path != path:
+        # Twilio appends GET parameters. Verify the signature over the full, unmodified request path.
+        if not PUBLIC_URL.startswith("https://"):
             return reply(403, "Forbidden", b"Check the public URL")
         # Twilio's webhook (set it to HTTP GET)
         if not from_twilio(request):

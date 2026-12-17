@@ -151,8 +151,15 @@ class Access(unittest.TestCase):
             server, PUBLIC_URL="https://demo.example", stream_tokens={}
         ):
             self.assertEqual(self.request("/voice").status_code, 403)
-            digest = hmac.new(b"test-only", b"https://demo.example/voice", hashlib.sha1).digest()
-            response = self.request("/voice", **{"X-Twilio-Signature": base64.b64encode(digest).decode()})
-            stream = ET.fromstring(response.body).find("Connect/Stream")
-            self.assertEqual(stream.get("url"), "wss://demo.example/twilio")
-            self.assertIn(stream.find("Parameter").get("value"), server.stream_tokens)
+            for path in ("/voice", "/voice?CallSid=CA123&From=%2B15551112222&To=%2B15553334444",
+                         "/voice?ErrorCode=11200&ErrorUrl=https%3A%2F%2Fdemo.example%2Fvoice"):
+                with self.subTest(path=path):
+                    signed_url = (server.PUBLIC_URL + path).encode()
+                    digest = hmac.new(b"test-only", signed_url, hashlib.sha1).digest()
+                    headers = {"X-Twilio-Signature": base64.b64encode(digest).decode()}
+                    self.assertEqual(self.request(path + ("&" if "?" in path else "?") + "Extra=1", **headers).status_code, 403)
+                    response = self.request(path, **headers)
+                    self.assertEqual(response.status_code, 200)
+                    stream = ET.fromstring(response.body).find("Connect/Stream")
+                    self.assertEqual(stream.get("url"), "wss://demo.example/twilio")
+                    self.assertIn(stream.find("Parameter").get("value"), server.stream_tokens)
