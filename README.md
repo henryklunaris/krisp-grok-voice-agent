@@ -1,6 +1,8 @@
 # Can a second voice hijack your booking?
 
-Call a simulated hair salon and listen to the same caller audio before and after Krisp Voice Isolation. Compare what two Grok sessions transcribe and how they reply. The receptionist has no calendar access.
+Call a simulated hair salon and listen to the same caller audio before and after Krisp Voice Isolation. Hear what the microphone picked up and what reached the agent. The receptionist has no calendar access.
+
+**Start here for the video tutorial** — [One-agent setup with Claude Code, Codex or another assistant](SETUP.md). Set `SHOW_RAW=0` in Render before your first call to follow the example and keep both caller recordings. The unchanged Blueprint defaults to comparison mode.
 
 **Krisp sign-up link** — see the video description.
 
@@ -8,7 +10,13 @@ Call a simulated hair salon and listen to the same caller audio before and after
 
 ![Call studio with Krisp OFF and ON side by side](docs/studio.png)
 
-## What happens on a call
+## How the tutorial works
+
+The caller dials Twilio. Your Render service streams the caller audio to Krisp and sends the isolated speech to Grok. Grok replies through Render and Twilio. You can compare the saved caller audio before and after isolation.
+
+<details>
+<summary>Optional comparison mode and its extra usage</summary>
+
 
 ```text
                          ┌─ Original audio ───▶ Grok A ─┐
@@ -17,6 +25,8 @@ Phone → Twilio → Server ─┤                              ├─ Selected 
 ```
 
 One phone call feeds two independent sessions. Both receive the same performance, with isolation applied to one copy. Only the selected session speaks back to the caller. The other session can diverge because the caller never hears it. A change in an AI reply alone doesn't establish the effect of filtering. Compare the **Caller** tracks first.
+
+</details>
 
 **Before testing** get everyone's permission, including people speaking in the background. Calls are recorded automatically. The server saves audio, transcripts, timings and ZIPs in `recordings/`. Anyone with the dashboard password can access them. Use test details and a dedicated number. Twilio handles phone calls, Krisp receives audio for isolation and xAI receives each enabled branch. The default comparison sends unfiltered audio to xAI too. Provider usage can incur charges, including two Grok sessions. Anyone who dials your number can generate costs. Disconnect the webhook after testing.
 
